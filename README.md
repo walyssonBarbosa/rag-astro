@@ -17,3 +17,9 @@ Requires Python 3.12, uv, Docker and an Anthropic API key in `.env` (`ANTHROPIC_
 
 Downloads the 500 most recent abstracts from arXiv category astro-ph.GA and saves them to
 `data/papers.json` (not committed). Takes about 30 seconds.
+
+    uv run index.py
+
+Splits each abstract into chunks of 800 characters (overlap 150), embeds them with
+`BAAI/bge-small-en-v1.5` and stores 1352 chunks in Postgres, with a vector column and a
+full-text column.
