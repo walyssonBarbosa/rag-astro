@@ -4,4 +4,11 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "anthropic>=2.18.0",
+    "arxiv>=4.1.0",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+    "sentence-transformers>=6.3.0",
+]
