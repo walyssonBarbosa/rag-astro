@@ -81,3 +81,15 @@ Run the framework version:
 
     uv run rag_llamaindex.py build
     uv run rag_llamaindex.py "your question"
+
+## First results
+
+Ten questions checked by hand (`eval/questions.md`): 6 handled correctly (4 answered,
+2 refused because the corpus has no answer), 3 answered partly and 1 not answered.
+Of the 8 answerable questions, vector search alone found the right paper in 8;
+keyword search alone in 6; hybrid in 7.
+The one failure (question 9) was a retrieval failure: the paper was the top vector
+result, keyword search did not return it, and rank fusion dropped it.
+On this small set keyword search never found a paper that vector search missed.
+Three answers were incomplete because a chunk was cut mid-sentence, which is the reason
+to test chunk size once there is a golden set.

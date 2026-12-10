@@ -17,3 +17,4 @@ data/
 mlruns/
 mlflow.db
 *.parquet
+compare_output.txt

@@ -37,7 +37,7 @@
    did. When all five are near 0.016, the corpus probably has nothing relevant. Possible use: warn or
    refuse before calling the model.
 
-## Hand-written RAG vs LlamaIndex
+## 2026-12-10 — Hand-written RAG vs LlamaIndex
 
 | | rag.py | rag_llamaindex.py |
 | --- | --- | --- |
@@ -62,3 +62,25 @@ Known failure: question 9 (gas clouds and stellar orbits). rag.py did not retrie
 correctly. Retrieval failure, to investigate next.
 
 Question numbers refer to eval/questions.md.
+
+## 2026-12-10 — Question 9: the right paper was not retrieved
+
+Observed: rag.py answered "I don't know"; 2611.40401v1 was not among the five sources.
+Cause: RRF dropped a result that only the vector search ranked high. The paper was
+rank 1 in vector search (1/61 ≈ 0.0164) and absent from keyword search, so it lost
+to chunks that appeared in both lists (0.0286 to 0.0323). The question paraphrases
+the abstract and shares no key terms with it.
+Options: weight the vector list higher in the fusion / always keep the top vector
+results / rerank the fused candidates with a cross-encoder.
+Decision: not fixed in the baseline. It becomes a golden-set case, so that each
+option can be measured instead of guessed.
+
+## 2026-12-10 — Hybrid search did not beat vector search on the first ten questions
+
+Observed: right paper in the top 5 for 8 of 8 answerable questions with vector
+search, 6 of 8 with keyword search, 7 of 8 with hybrid.
+Options: keep hybrid / switch to vector only / weight the vector list in the fusion.
+Chose: keep hybrid for now. Ten questions, most of them paraphrases written by me,
+favour vector search and are too few to decide.
+What I'd check later: vector only against hybrid on the golden set, with a
+confidence interval on the difference.
