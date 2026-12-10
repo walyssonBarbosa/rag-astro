@@ -25,17 +25,10 @@
 **What I'd check later:** recall@5 for each search alone and together.
 
 ## 2026-12-09 — What the first three questions showed
-1. **Duplicate papers in the top 5.** Two chunks of the same abstract can both be retrieved, so 5 chunks
-   were only 3 papers. To check: keep one chunk per paper, or retrieve more and deduplicate.
-2. **Chunks cut mid-sentence.** The model reported that a source was "cut off". To check: chunk size
-   and overlap, or splitting on sentence boundaries. Checked by hand on 2612.11140v1: the sentence
-   that qualifies the finding ("However, all satellites in the densest local environments lack Hα
-   emission") was in the part the model never saw, so the answer was accurate but missed the caveat.
-3. **Generic words dominate keyword search.** With OR between terms, "surveys" matched many unrelated
-   papers. To check: require more than one matching term, or give the keyword list less weight in RRF.
-4. **RRF scores show agreement.** Near 0.030 = both searches ranked the chunk high; near 0.016 = only one
-   did. When all five are near 0.016, the corpus probably has nothing relevant. Possible use: warn or
-   refuse before calling the model.
+1. **Duplicate papers in the top 5.** Two chunks of the same abstract can both be retrieved, so 5 chunks were only 3 papers. To check: keep one chunk per paper, or retrieve more and deduplicate.
+2. **Chunks cut mid-sentence.** The model reported that a source was "cut off". To check: chunk size and overlap, or splitting on sentence boundaries. Checked by hand on 2612.11140v1: the sentence that qualifies the finding ("However, all satellites in the densest local environments lack Hα emission") was in the part the model never saw, so the answer was accurate but missed the caveat.
+3. **Generic words dominate keyword search.** With OR between terms, "surveys" matched many unrelated papers. To check: require more than one matching term, or give the keyword list less weight in RRF.
+4. **RRF scores show agreement.** Near 0.030 = both searches ranked the chunk high; near 0.016 = only one did. When all five are near 0.016, the corpus probably has nothing relevant. Possible use: warn or refuse before calling the model.
 
 ## 2026-12-10 — Hand-written RAG vs LlamaIndex
 
@@ -61,6 +54,9 @@ Known failure: question 9 (gas clouds and stellar orbits). rag.py did not retrie
 2611.40401v1 and answered "I don't know"; LlamaIndex ranked it second and answered
 correctly. Retrieval failure, to investigate next.
 
+Seen again: with whole-abstract chunks the same failure hit question 6 (COLIBRE): top
+vector result, absent from the keyword candidates, dropped by the fusion.
+
 Question numbers refer to eval/questions.md.
 
 ## 2026-12-10 — Question 9: the right paper was not retrieved
@@ -74,6 +70,9 @@ Options: weight the vector list higher in the fusion / always keep the top vecto
 results / rerank the fused candidates with a cross-encoder.
 Decision: not fixed in the baseline. It becomes a golden-set case, so that each
 option can be measured instead of guessed.
+
+Seen again: with whole-abstract chunks the same failure hit question 6 (COLIBRE): top
+vector result, absent from the keyword candidates, dropped by the fusion.
 
 ## 2026-12-10 — Hybrid search did not beat vector search on the first ten questions
 

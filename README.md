@@ -93,3 +93,40 @@ result, keyword search did not return it, and rank fusion dropped it.
 On this small set keyword search never found a paper that vector search missed.
 Three answers were incomplete because a chunk was cut mid-sentence, which is the reason
 to test chunk size once there is a golden set.
+
+## Experiments
+
+- Changed the number of passages sent to the model from 5 to 1. 
+
+Result: the broad question (quenching in satellites) went from a partial answer built from three papers to "the sources don't answer this", because the single top passage was about a different population. The specific question (Merian) kept its main answer but lost the precision, completeness and purity numbers, which came from a second chunk of the same paper. I think this happened because broad questions need several sources, and with 800-character chunks one passage is only part of an abstract.
+
+- Changed the number of passages sent to the model from 5 to 20.
+
+Result: both answers became more complete. The quenching answer gained three findings (densest environments, mass-structure-environment, filaments), all from passages ranked 9 to 17 with single-list RRF scores (0.014 to 0.016). The Merian answer gained the performance numbers and the final sample size. Cost: about four times the input tokens, and for Merian about 13 of the 20 passages were unrelated. I think this happened because RRF ranks passages found by only one search below passages found by both, so relevant vector-only results sit outside the top 5; k=20 reaches them at the price of more noise.
+
+- Changed the bge query prefix from the recommended instruction to an empty string.
+
+Result: in vector search the top two results were identical for both questions; one paper left the top 5 in each (positions 3 to 5), replaced by another chunk of a paper already there. The hybrid top 5 kept the same papers. This matches the model card: v1.5 was improved for retrieval without the instruction, with only a slight loss, and the instruction is still recommended for short queries. Two questions are not a measurement; worth repeating on the golden set with short queries.
+
+- Changed the system prompt by removing "If the sources do not contain the answer, say you don't know".
+
+Result: both out-of-corpus questions (feijoada, Planck 2018) were still refused. For Planck the model listed what the sources say about the Hubble constant and gave no value from memory. I think this happened because "Answer only from the numbered sources" already restricts the model; the explicit rule was redundant for this model on these two questions. I would keep it anyway: it is cheap and protects against a model change.
+
+- Changed the system prompt to "Answer the question. Cite the numbered sources like [1]." (no restriction to the sources).
+
+Result: for the Planck 2018 question the model first said the sources don't cover it, then gave H0 ≈ 67.4 ± 0.5 km/s/Mpc "from general knowledge", with no false citation and a note to verify it. I think this happened because nothing in the prompt limited the answer to the sources any more. The restriction "only from the numbered sources" is the line that keeps every claim traceable to the corpus; the labelling of outside knowledge was the model's choice, not something the system guarantees.
+
+- Changed the chunk size from 800 characters (overlap 150) to whole abstracts (500 chunks, one per paper).
+
+Result: the MATLAS answer became complete, including the caveat about the densest environments. The COLIBRE answer broke: 2612.01994v1 left the top 5 and the model said no source mentions COLIBRE. Question 9 was unchanged. I think this happened because, with longer texts, keyword search ranked abstracts full of common words ("galaxies", "mass", "cluster") above the one with the exact name, so the paper fell out of the 20 keyword candidates and rank fusion dropped it, although it was still the top vector result. One change fixed one question and broke another, so two questions cannot decide the chunk size.
+
+- Changed the chunk size from 800 characters (overlap 150) to 200 (overlap 40): 5,055 chunks, about ten per paper.
+
+Result: retrieval improved (for COLIBRE the right paper filled the vector top 5 and keyword search found it at ranks 2 and 5), but the MATLAS answer got worse: all five sources were pieces of the right paper and still covered less than half the abstract, so gas distribution, kinematics and the environment result were missing. I think this happened because a chunk is both the unit of search (small is more precise, and the title prefix weighs more) and the unit of context (large is more complete). No single size wins both; searching small chunks and sending the whole abstract would separate the two roles.
+
+
+What the experiments say together: the weakest part of the baseline is the rank fusion,
+which twice dropped the top vector result because keyword search did not return it.
+Chunk size trades search precision against answer completeness. The restriction to the
+sources is what keeps answers grounded. None of this is decided on two questions; each
+is an experiment for the golden set.
