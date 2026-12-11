@@ -83,3 +83,8 @@ Chose: keep hybrid for now. Ten questions, most of them paraphrases written by m
 favour vector search and are too few to decide.
 What I'd check later: vector only against hybrid on the golden set, with a
 confidence interval on the difference.
+
+## 2026-12-11 — The scripts became a package, with all settings in config.py
+**Why a package:** evaluation code and tests now import `retrieve`; loose scripts only import each other when run from the right folder.
+**Why config.py:** every experiment changes one setting; with all of them in one file, each run records exactly what it used. The fusion weights live there too, set to (1.0, 1.0), which reproduces the baseline scores exactly.
+**What it costs:** commands are longer (`python -m rag_astro.rag`).

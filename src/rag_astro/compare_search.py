@@ -1,6 +1,6 @@
 import sys, psycopg
 from pgvector.psycopg import register_vector
-from rag import DSN, vector_search, keyword_search, retrieve
+from rag_astro.rag import DSN, vector_search, keyword_search, retrieve
 
 question = sys.argv[1]
 with psycopg.connect(DSN) as conn:
