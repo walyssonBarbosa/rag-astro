@@ -13,12 +13,12 @@ Requires Python 3.12, uv, Docker and an Anthropic API key in `.env` (`ANTHROPIC_
 
 ## How to get the data
 
-    uv run ingest_arxiv.py
+    uv run -m rag_astro.ingest_arxiv
 
 Downloads the 500 most recent abstracts from arXiv category astro-ph.GA and saves them to
 `data/papers.json` (not committed). Takes about 30 seconds.
 
-    uv run index.py
+    uv run -m rag_astro.index
 
 Splits each abstract into chunks of 800 characters (overlap 150), embeds them with
 `BAAI/bge-small-en-v1.5` and stores 1352 chunks in Postgres, with a vector column and a
@@ -35,7 +35,7 @@ Two pipelines share one embedding model.
 
 ## How to ask a question
 
-    uv run rag.py "your question"
+    uv run -m rag_astro.rag "your question"
 
 Example:
 
@@ -79,8 +79,8 @@ more complete answers in 3 of the 8 answerable questions. Full comparison in [DE
 
 Run the framework version:
 
-    uv run rag_llamaindex.py build
-    uv run rag_llamaindex.py "your question"
+    uv run -m rag_astro.rag_llamaindex build
+    uv run -m rag_astro.rag_llamaindex "your question"
 
 ## First results
 
@@ -93,6 +93,10 @@ result, keyword search did not return it, and rank fusion dropped it.
 On this small set keyword search never found a paper that vector search missed.
 Three answers were incomplete because a chunk was cut mid-sentence, which is the reason
 to test chunk size once there is a golden set.
+
+To see what each search returns for a question, side by side:
+
+    uv run python -m rag_astro.compare_search "your question"
 
 ## Experiments
 

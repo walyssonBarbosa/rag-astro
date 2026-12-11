@@ -2,8 +2,9 @@ import json, psycopg
 from pgvector.psycopg import register_vector
 from sentence_transformers import SentenceTransformer
 
-DSN = "postgresql://postgres:postgres@localhost:5432/postgres"
-model = SentenceTransformer("BAAI/bge-small-en-v1.5")  # 384-dimensional vectors
+from rag_astro.config import DSN, EMBED_MODEL, CHUNK_SIZE, CHUNK_OVERLAP
+
+model = SentenceTransformer(EMBED_MODEL)
 
 def chunk(text, size=800, overlap=150):
     step = size - overlap
@@ -20,7 +21,7 @@ with psycopg.connect(DSN, autocommit=True) as conn:
         tsv tsvector GENERATED ALWAYS AS (to_tsvector('english', content)) STORED)""")
     conn.execute("CREATE INDEX ON chunks USING gin (tsv)")
     for p in papers:
-        pieces = [f"{p['title']}. {piece}" for piece in chunk(p["abstract"])]
+        pieces = [f"{p['title']}. {piece}" for piece in chunk(p["abstract"], CHUNK_SIZE, CHUNK_OVERLAP)]
         vectors = model.encode(pieces, normalize_embeddings=True)  # passages: no prefix
         for text, vec in zip(pieces, vectors):
             conn.execute(
