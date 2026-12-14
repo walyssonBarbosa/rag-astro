@@ -134,3 +134,13 @@ which twice dropped the top vector result because keyword search did not return 
 Chunk size trades search precision against answer completeness. The restriction to the
 sources is what keeps answers grounded. None of this is decided on two questions; each
 is an experiment for the golden set.
+
+## Evaluation
+
+### Golden set
+`eval/golden.jsonl` has 60 answerable and 15 unanswerable questions.
+An LLM drafted 80 questions from random abstracts. I reviewed them with an LLM assistant:
+each draft was compared against all 500 abstracts to find competing papers, 28 were dropped,
+and the 52 kept were rewritten in different words. Eight more come from `eval/questions.md`.
+The unanswerable questions are about other fields, results outside the corpus and false premises.
+The corpus is frozen in `eval/papers.json`. The method and its limits are in `eval/golden_review.md`.
