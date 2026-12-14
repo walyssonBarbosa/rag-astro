@@ -88,3 +88,11 @@ confidence interval on the difference.
 **Why a package:** evaluation code and tests now import `retrieve`; loose scripts only import each other when run from the right folder.
 **Why config.py:** every experiment changes one setting; with all of them in one file, each run records exactly what it used. The fusion weights live there too, set to (1.0, 1.0), which reproduces the baseline scores exactly.
 **What it costs:** commands are longer (`python -m rag_astro.rag`).
+
+## 2026-12-14 — What was wrong with the LLM's draft questions
+1. They reused the abstract's words (70% of each question on average), so keyword search alone
+   ranked the right paper first for 51 of 52. After rewriting: 40 of 52.
+2. 24 of 80 had a competing paper or a crowded topic (66 papers mention Gaia DR4).
+3. They were long, with several questions in one (28 words on average; 21 after rewriting).
+**What I did:** dropped 28 and rewrote 52, with an LLM assistant and a similarity check against the corpus.
+**Known bias:** dropping every draft with a near neighbour favours unique topics, so retrieval may look better than on crowded ones.
