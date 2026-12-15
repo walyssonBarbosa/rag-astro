@@ -96,3 +96,31 @@ confidence interval on the difference.
 3. They were long, with several questions in one (28 words on average; 21 after rewriting).
 **What I did:** dropped 28 and rewrote 52, with an LLM assistant and a similarity check against the corpus.
 **Known bias:** dropping every draft with a near neighbour favours unique topics, so retrieval may look better than on crowded ones.
+
+## 2026-12-15 — Equal-weight fusion loses to vector search alone
+
+On the 60 answerable questions, hybrid search (RRF, equal weights) scored
+recall@5 0.917 and MRR 0.883; vector search alone scored 0.983 and 0.950.
+
+Of the 5 questions hybrid missed in the top 5, vector search alone had the
+right paper at rank 1 in three and at rank 2 in one.
+
+Both missed the fifth: the question describes cosmic chronometers without
+naming them ("passive galaxies whose ages are used to measure the expansion
+rate"), and vector search ranked six papers about machine learning on galaxy
+images above the right one, which came 7th. It is inside the top 20, so it
+is a test case for a reranker.
+
+**Cause.** Keyword search joins the question's terms with OR. Questions
+written in common domain vocabulary ("galaxy", "stars", "mass") match most of
+the corpus, so the keyword list fills with unrelated chunks. With equal
+weights, a chunk at rank 10 in both lists (2/70 = 0.029) outranks a chunk at
+rank 1 in one list only (1/61 = 0.016).
+
+**Caveat.** 52 of the 60 questions were rewritten to avoid the abstract's
+wording, which works against keyword search. Queries that quote a paper's
+exact terms would favour it more than this set shows.
+
+**Not decided yet.** The difference is 4 questions out of 60; a paired
+comparison will say whether it is larger than noise. Next: a higher weight
+for the vector list, and a reranker on the top 20.

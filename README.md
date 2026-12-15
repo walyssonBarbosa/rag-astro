@@ -144,3 +144,19 @@ each draft was compared against all 500 abstracts to find competing papers, 28 w
 and the 52 kept were rewritten in different words. Eight more come from `eval/questions.md`.
 The unanswerable questions are about other fields, results outside the corpus and false premises.
 The corpus is frozen in `eval/papers.json`. The method and its limits are in `eval/golden_review.md`.
+
+### Retrieval
+
+Does the right paper come back? Measured on the 60 answerable questions of the golden set.
+
+| Run | recall@1 | recall@5 | MRR |
+| --- | --- | --- | --- |
+| baseline (hybrid, equal weights) | 0.867 | 0.917 | 0.883 |
+| vector-only | 0.917 | 0.983 | 0.950 |
+
+Vector search alone is higher than the hybrid on recall@5 by 6.6 points (4 questions out of 60).
+With 60 questions I can't yet say whether that difference is real; see the confidence intervals below.
+Why the hybrid loses is in `DECISIONS.md`.
+
+Reproduce: `uv run python -m rag_astro.eval_retrieval --name baseline`
+and `uv run python -m rag_astro.eval_retrieval --name vector-only --mode vector`.
