@@ -233,3 +233,29 @@ Same settings, two runs. The summaries were identical (grounded 0.867, refused 0
 **Rule for the experiments:** trust recall@5, MRR and refused first. For `useful`, a
 difference has to clear about 6 questions each way and an interval that excludes zero.
 When a result is close and matters, run it twice.
+
+## 2026-12-16 — Experiment: the generator reads whole abstracts
+**Hypothesis:** giving the generator the whole abstract of each retrieved paper will lower
+wrong refusals from 12 to about 9 of 60 (the 3 where the right paper was retrieved and the
+chunk stopped before the result) and remove most of the claims the model completed from a
+chunk cut mid-word (5 of the 6 rejections confirmed in the calibration).
+recall@5 and MRR will not move: the search is unchanged.
+**What would change my mind:** the three questions refused with the right paper retrieved
+are still refused, or `useful` goes down because longer sources invite more claims.
+**Result:** two runs. Refusals fell from 12 to 7 of 60 in both, six of them the same
+questions: -0.083 [-0.167, +0.000] and -0.083 [-0.150, -0.017]. Useful went from 41 to 46
+and to 43: +0.083 [-0.017, +0.183] and +0.033 [-0.083, +0.150]. Retrieval identical.
+- The three questions refused with the right paper retrieved were answered in both runs.
+- Three partial answers became complete ones.
+- No rejection comes from a chunk cut mid-sentence any more. The one that looks like it is
+  an abstract corrupted in the source data.
+- The rejections that remain are one-step inferences ("partly reflects", "mainly").
+- The two full-context runs differ from each other in 17 answers; the two baseline runs
+  differed in 11.
+- Cost: the sources sent to the generator grow from about 4,900 to about 6,250 characters
+  per question (1.28x), so roughly 1.28x the input tokens for the answer step, and the same
+  for the judge. Estimated from the saved sources, not from the API's token counts.
+**Conclusion:** kept, to be switched on with the other winners. It wins on refusals, a
+metric that does not move between identical runs: 5 fewer refusals in 60 questions for
+1.28x the input tokens. Whether answers are more often fully grounded is not established.
+My hypothesis was right on refusals (I predicted 9, got 7) and unproven on the rest.

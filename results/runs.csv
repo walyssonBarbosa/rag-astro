@@ -3,3 +3,5 @@ baseline,2026-12-16,hybrid,BAAI/bge-small-en-v1.5,800,claude-haiku-5-5,claude-so
 baseline-v3,2026-12-16,hybrid,BAAI/bge-small-en-v1.5,800,claude-haiku-5-5,claude-sonnet-5-5,v3,75,0.917,0.883,0.867,0.2,1.0,"hybrid, chunk 800, k=5, rubric v3"
 vector-only,2026-12-16,vector,BAAI/bge-small-en-v1.5,800,claude-haiku-5-5,claude-sonnet-5-5,v3,75,0.983,0.95,0.85,0.1,1.0,no keyword search
 baseline-v3b,2026-12-16,hybrid,BAAI/bge-small-en-v1.5,800,claude-haiku-5-5,claude-sonnet-5-5,v3,75,0.917,0.883,0.867,0.2,1.0,"same settings as baseline-v3, run again"
+full-context,2026-12-16,hybrid,BAAI/bge-small-en-v1.5,800,claude-haiku-5-5,claude-sonnet-5-5,v3,75,0.917,0.883,0.883,0.117,1.0,"search by chunk, generator reads whole abstracts"
+full-context-b,2026-12-16,hybrid,BAAI/bge-small-en-v1.5,800,claude-haiku-5-5,claude-sonnet-5-5,v3,75,0.917,0.883,0.833,0.117,1.0,"same as full-context, run again"
