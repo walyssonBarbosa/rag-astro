@@ -239,3 +239,24 @@ its verdict on 2 of the 37 answers.
 What this means for the numbers below: the judge is somewhat strict and slightly noisy.
 Groundedness is a lower bound and is used to compare runs graded by the same rubric. A
 rejection is read before it is counted as a failure.
+
+### Is the difference real?
+
+Hybrid search with equal weights against vector search alone, both graded by rubric v3.
+
+| Metric | baseline-v3 (hybrid) | vector-only | Difference (95% CI) | Verdict |
+| --- | --- | --- | --- | --- |
+| recall@5 | 0.917 | 0.983 | +0.067 [+0.017, +0.133] | real |
+| MRR | 0.883 | 0.950 | +0.067 [+0.008, +0.143] | real |
+| Grounded | 0.867 | 0.850 | -0.017 [-0.133, +0.100] | could be noise |
+| Refused | 0.200 | 0.100 | -0.100 [-0.183, -0.033] | real |
+| Useful (grounded and not a refusal) | 0.683 | 0.767 | +0.083 [-0.050, +0.217] | could be noise |
+
+Intervals are paired bootstrap over the same 60 questions. "Real" means the interval excludes zero.
+
+The retrieval difference is real by a small margin: 4 questions, all in the same direction.
+Refusals fell from 12 to 6, and that is real too. Groundedness alone hides it, because a
+refusal counts as grounded. Useful answers rose from 41 to 46, but that is not established:
+some of the questions that stopped being refused got an answer the judge rejected.
+One run of 60 questions has a 95% interval about 9 points wide each way
+(vector-only grounded: [0.750, 0.933]), so differences of 2 or 3 points are not evidence.
