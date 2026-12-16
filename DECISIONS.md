@@ -218,3 +218,18 @@ recall@5 +0.067 [+0.017, +0.133], MRR +0.067 [+0.008, +0.143]. Both intervals ex
 **Decision:** equal weights are not kept. Next: weight the vector list higher, then a reranker.
 **Rule I'd keep:** compare runs graded by the same rubric, and name the reference first.
 My first comparison used the v1-graded baseline and had the order reversed.
+
+## 2026-12-16 — Noise floor: the baseline run twice
+Same settings, two runs. The summaries were identical (grounded 0.867, refused 0.200) and
+11 of 60 answers changed sides: 5 gained, 6 lost. `useful` was 41 and 40 of 60.
+
+- Retrieval is identical, and so is `refused`: the same 12 questions both times.
+- All 11 changes are a different verdict on an answer that was not refused. The noise is
+  in the generator's wording and the judge's reading of borderline answers.
+- Five of the eleven "gains" of vector-only over the baseline appear here too, with nothing
+  changed. They were noise.
+- Questions 4, 16, 28, 29, 36, 47, 51 and 59 changed sides in both comparisons: unstable.
+
+**Rule for the experiments:** trust recall@5, MRR and refused first. For `useful`, a
+difference has to clear about 6 questions each way and an interval that excludes zero.
+When a result is close and matters, run it twice.
