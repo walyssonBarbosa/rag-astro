@@ -98,49 +98,46 @@ confidence interval on the difference.
 **Known bias:** dropping every draft with a near neighbour favours unique topics, so retrieval may look better than on crowded ones.
 
 ## 2026-12-15 — Equal-weight fusion loses to vector search alone
-
+ 
 On the 60 answerable questions, hybrid search (RRF, equal weights) scored
 recall@5 0.917 and MRR 0.883; vector search alone scored 0.983 and 0.950.
-
+ 
 Of the 5 questions hybrid missed in the top 5, vector search alone had the
 right paper at rank 1 in three and at rank 2 in one.
-
+ 
 Both missed the fifth: the question describes cosmic chronometers without
 naming them ("passive galaxies whose ages are used to measure the expansion
 rate"), and vector search ranked six papers about machine learning on galaxy
 images above the right one, which came 7th. It is inside the top 20, so it
 is a test case for a reranker.
-
+ 
 **Cause.** Keyword search joins the question's terms with OR. Questions
 written in common domain vocabulary ("galaxy", "stars", "mass") match most of
 the corpus, so the keyword list fills with unrelated chunks. With equal
 weights, a chunk at rank 10 in both lists (2/70 = 0.029) outranks a chunk at
 rank 1 in one list only (1/61 = 0.016).
-
+ 
 **Caveat.** 52 of the 60 questions were rewritten to avoid the abstract's
 wording, which works against keyword search. Queries that quote a paper's
 exact terms would favour it more than this set shows.
-
+ 
 **Not decided yet.** The difference is 4 questions out of 60; a paired
 comparison will say whether it is larger than noise. Next: a higher weight
 for the vector list, and a reranker on the top 20.
-
+ 
 ## 2026-12-16 — Judge rubric v1
-   You grade answers from a RAG system.
-   List every factual claim in ANSWER that SOURCES do not support (unsupported_claims).
-   grounded = true only if that list is empty.
-   refused = true if the answer says it does not know.
+    <<< PASTE HERE the v1 RUBRIC text from your git history of judge.py >>>
 **Why evidence before verdict:** the judge lists unsupported claims first, so the verdict follows from them.
 **Why a stronger model than the generator:** the same model would share its own blind spots.
-
+ 
 ## 2026-12-16 — What the first judged run showed
-
+ 
 Baseline (hybrid, chunk 800, k=5), 60 answerable and 15 unanswerable questions:
 grounded 0.817, wrong refusal 0.133, correct refusal 0.933.
-
+ 
 **Refusals count as grounded.** A refusal has no claim to reject. Answered and
 grounded is 42/60 = 0.70; I report both numbers.
-
+ 
 **Chunks of 800 characters cut abstracts in two, and it costs answers.**
 - 3 wrong refusals: the right paper was retrieved, but only its first chunk,
   which states the question. The result is in the second chunk.
@@ -148,15 +145,54 @@ grounded is 42/60 = 0.70; I report both numbers.
   model completed the sentence.
 Abstracts are short. Next experiment: search by chunk, then give the generator
 the whole abstract of each retrieved paper.
-
+ 
 **The other 5 wrong refusals are retrieval misses** (see the entry on fusion).
 With no relevant source the model refused, which is the intended behaviour.
-
+ 
 **Real unsupported claims** are mostly overstatement: "shown" where the source
 says "could be explained", or the wrong cause named. About 5 of the 11.
-
+ 
 **The judge's `refused` field misses partial refusals.** One unanswerable
 question was answered with "the sources don't explain this", followed by what
 the sources did contain; it was not counted as refused. By my reading correct
-refusal is 15/15. The rubric does not define the case. Not changed yet: I
-measure agreement with my own labels first, and a change becomes rubric v2.
+refusal is 15/15. The rubric does not define the case. Not changed yet: agreement
+with reference labels is measured first, and a change becomes rubric v2.
+ 
+## 2026-12-16 — Judge calibration
+- Rubric v1: agreement 0.833, kappa -0.087 (30 answers; 2 rejected by the reference, 3 by
+  the judge, none in common). Disagreements were all about inference, comments on the
+  source and phrasing, which v1 does not define. The judge also changed its own verdict on
+  one answer between two runs.
+- Rubric v2 (direct inference counts as supported, statements about the sources are judged
+  for truth, completing a cut-off sentence is unsupported, a partial refusal is a refusal):
+  agreement 0.733, kappa 0.104. I predicted three rejections would become approvals; the
+  judge rejected eight instead. The new rule about conclusions gave it more grounds to reject.
+- Read the rejected claims. The judge was counting the generator's own caveats ("the sources
+  do not establish this") as unsupported claims. In one case the judge was right and the
+  reference wrong: the golden question states the paper's finding backwards and the answer
+  inherited it. Label corrected; the question is to be fixed.
+- Rubric v3 (grade only claims about the subject; ignore statements about the sources and
+  the answer's caveats): agreement 0.800, kappa 0.302 on the 30.
+- Stopped changing the rubric. A third revision would be fitting it to 30 labels.
+- Added the 7 baseline answers the judge had rejected outside the sample (not blind). The
+  reference rejected 6. On 37 answers, v3: agreement 0.811, kappa 0.538. Judge "grounded"
+  confirmed in 23 of 25, judge "not grounded" in 7 of 12. The random 30 had too few
+  negatives to show that most of the judge's rejections are sound.
+- The judge changed its verdict on 2 of 37 answers between two runs with the same rubric.
+- 5 of the 6 newly confirmed rejections are the model completing a sentence that the chunk
+  cuts off. Cut chunks are the main cause of unsupported claims, not only of refusals.
+- Cost of v3: it no longer flags a false statement about the sources.
+- Side effect of v3, found when the baseline was judged again: wrong refusal went from 8 to
+  12 of 60. The 8 are the same (5 retrieval misses, 3 abstracts cut in two). The other 4 are
+  partial answers ("the sources give percentages, not counts", then the percentages) that
+  the new definition of `refused` counts as refusals. Not changed: all runs are graded by
+  the same rule. In the tables, wrong refusal under v3 includes partial answers.
+- The reference labels are from an LLM, not from me. Kept as a known limit.
+**Kept:** v3, as a somewhat strict judge for comparing runs. **Rules I'd keep:** a sample for
+calibrating a judge needs enough negatives (30 random answers from a system that is mostly
+right had 2), and read the judge's rejected claims before changing its rubric.
+ 
+## 2026-12-16 — Known defects in the golden set
+To fix together after the experiments, so the baseline is not re-run a third time:
+- one question states a paper's finding backwards (virial ratio and surface density);
+- one asks "how many" where the paper reports a fraction (dwarf galaxies in Fornax and Perseus).
