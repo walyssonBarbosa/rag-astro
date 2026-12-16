@@ -8,3 +8,4 @@ CHUNK_OVERLAP = 150
 RRF_WEIGHTS = (1.0, 1.0)      # (vector, keyword): how much each list counts in the fusion
 ANSWER_MODEL = "claude-haiku-5-5"
 JUDGE_MODEL = "claude-sonnet-5-5"
+FULL_ABSTRACT = False         # True: the generator reads the whole abstract of each retrieved paper

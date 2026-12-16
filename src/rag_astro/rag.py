@@ -1,10 +1,11 @@
 import sys
 import anthropic, psycopg
+import functools, json
 from dotenv import load_dotenv
 from pgvector.psycopg import register_vector
 from sentence_transformers import SentenceTransformer
 
-from rag_astro.config import DSN, EMBED_MODEL, QUERY_PREFIX, ANSWER_MODEL, RRF_WEIGHTS
+from rag_astro.config import DSN, EMBED_MODEL, QUERY_PREFIX, ANSWER_MODEL, RRF_WEIGHTS, FULL_ABSTRACT, PAPERS
 
 load_dotenv()   # reads ANTHROPIC_API_KEY from .env
 model = SentenceTransformer(EMBED_MODEL)
@@ -45,8 +46,22 @@ def retrieve(conn, question, k=5, mode="hybrid"):
         "SELECT id, paper_id, title, content FROM chunks WHERE id = ANY(%s)", (ids,))}
     return [(*rows[chunk_id], score) for chunk_id, score in fused]
 
+@functools.cache
+def abstracts():
+    """Paper id -> abstract, read once."""
+    return {p["id"]: p["abstract"] for p in json.load(open(PAPERS))}
+
+def expand(hits):
+    """One row per paper, in rank order, with the whole abstract in place of the chunk."""
+    best = {}
+    for paper_id, title, _, score in hits:
+        best.setdefault(paper_id, (paper_id, title, abstracts()[paper_id], score))
+    return list(best.values())
+
 def generate(question, hits):
     """Builds the prompt from the hits and asks the model. Returns (answer, sources)."""
+    if FULL_ABSTRACT:
+        hits = expand(hits)
     sources = "\n\n".join(f"[{i}] ({h[0]}) {h[1]}\n{h[2]}" for i, h in enumerate(hits, 1))
     msg = llm.messages.create(
         model=ANSWER_MODEL, max_tokens=1500, system=SYSTEM,
