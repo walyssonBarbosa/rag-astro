@@ -146,36 +146,93 @@ The unanswerable questions are about other fields, results outside the corpus an
 The corpus is frozen in `eval/papers.json`. The method and its limits are in `eval/golden_review.md`.
 
 ### Retrieval
-
+ 
 Does the right paper come back? Measured on the 60 answerable questions of the golden set.
-
+ 
 | Run | recall@1 | recall@5 | MRR |
 | --- | --- | --- | --- |
 | baseline (hybrid, equal weights) | 0.867 | 0.917 | 0.883 |
 | vector-only | 0.917 | 0.983 | 0.950 |
-
+ 
 Vector search alone is higher than the hybrid on recall@5 by 6.6 points (4 questions out of 60).
 With 60 questions I can't yet say whether that difference is real; see the confidence intervals below.
 Why the hybrid loses is in `DECISIONS.md`.
-
+ 
 Reproduce: `uv run python -m rag_astro.eval_retrieval --name baseline`
 and `uv run python -m rag_astro.eval_retrieval --name vector-only --mode vector`.
-
+ 
 ### Answers (judged by an LLM against a rubric)
-
+ 
 | Run | Grounded | Answered and grounded | Wrong refusal | Correct refusal |
 | --- | --- | --- | --- | --- |
 | baseline | 0.817 (49/60) | 0.70 (42/60) | 0.133 (8/60) | 0.933 (14/15) |
-
+ 
 - **Grounded:** share of answerable questions whose answer is fully supported by the retrieved sources.
   A refusal makes no claim, so it counts as grounded; 7 of the 49 are refusals.
 - **Answered and grounded:** the same, counting only answers that were not refusals.
 - **Wrong refusal:** share of answerable questions the system refused.
 - **Correct refusal:** share of unanswerable questions the system refused.
-
+ 
 Where the 8 wrong refusals come from: in 5 the right paper was not retrieved; in 3 it was,
 but the retrieved chunk held the first half of the abstract and the result is in the second.
 None was the generator refusing with the answer in front of it.
-
+ 
 Reproduce: `uv run python -m rag_astro.run_eval --name baseline --note "hybrid, chunk 800, k=5"`.
 Every run is appended to `results/runs.csv` with its settings.
+ 
+These numbers were graded with rubric v1. After the calibration below, the baseline was
+graded again with rubric v3, and that run (`baseline-v3`) is the reference for the experiments:
+ 
+| Run | Grounded | Wrong refusal | Correct refusal |
+| --- | --- | --- | --- |
+| baseline-v3 | 0.867 (52/60) | 0.200 (12/60) | 1.000 (15/15) |
+ 
+Under v3 a partial answer ("the sources give percentages, not counts", then the percentages)
+counts as a refusal: 4 of the 12. Full refusals are the same 8.
+ 
+### Can the judge be trusted?
+ 
+The reference labels for 30 baseline answers came from a second LLM (Claude, in a chat
+session) that checked each claim against the printed sources; I entered them. They are not
+independent human labels, for two reasons: the judge is also a Claude model, so a shared
+blind spot would not show up as disagreement; and the labelling was not fully blind, since
+that session had already seen the judge's rejected claims for 4 of the 30 answers.
+ 
+Rubric v1: raw agreement 0.833, Cohen's kappa -0.087.
+ 
+| | Judge: not grounded | Judge: grounded |
+| --- | --- | --- |
+| **Reference: not grounded** | 0 | 2 |
+| **Reference: grounded** | 3 | 25 |
+ 
+Agreement is high only because almost every answer is grounded; on the answers either side
+rejected, they never agreed. All five disagreements were about the same boundary: a one-step
+inference, a comment about the source, a turn of phrase. None was an invented number or name.
+ 
+Two revisions of the rubric, same 30 answers (one reference label was corrected after the
+judge turned out to be right about it):
+ 
+| Rubric | Agreement | Kappa | Judge rejected | Both rejected |
+| --- | --- | --- | --- | --- |
+| v1 | 0.833 | -0.087 | 3 | 0 |
+| v2: defines inference, statements about sources, cut-off sentences | 0.733 | 0.104 | 8 | 1 |
+| v3: grades only claims about the subject | 0.800 | 0.302 | 7 | 2 |
+ 
+Kept v3 and stopped tuning: on the 30, kappa was still below 0.4.
+ 
+Then 7 more answers were labelled: every answer the judge rejected in the baseline that was
+not in the sample (not blind: I knew the judge had rejected them). The reference rejected 6.
+On all 37, with v3: agreement 0.811, kappa 0.538.
+ 
+| | Judge: not grounded | Judge: grounded |
+| --- | --- | --- |
+| **Reference: not grounded** | 7 | 2 |
+| **Reference: grounded** | 5 | 23 |
+ 
+When the judge says "grounded" the reference agrees in 23 of 25 cases (92%); when it says
+"not grounded", in 7 of 12 (58%). Between two runs with the same rubric the judge changed
+its verdict on 2 of the 37 answers.
+ 
+What this means for the numbers below: the judge is somewhat strict and slightly noisy.
+Groundedness is a lower bound and is used to compare runs graded by the same rubric. A
+rejection is read before it is counted as a failure.

@@ -1,2 +1,3 @@
 run,date,mode,embed_model,chunk_size,answer_model,judge_model,rubric,questions,recall@5,mrr,grounded,wrong_refusal,correct_refusal,note
 baseline,2026-12-16,hybrid,BAAI/bge-small-en-v1.5,800,claude-haiku-5-5,claude-sonnet-5-5,v1,75,0.917,0.883,0.817,0.133,0.933,"hybrid, chunk 800, k=5"
+baseline-v3,2026-12-16,hybrid,BAAI/bge-small-en-v1.5,800,claude-haiku-5-5,claude-sonnet-5-5,v3,75,0.917,0.883,0.867,0.2,1.0,"hybrid, chunk 800, k=5, rubric v3"
