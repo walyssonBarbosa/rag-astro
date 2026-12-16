@@ -31,7 +31,7 @@ def label_flagged(run_name):
                                   "human_grounded": mine == "y"}) + "\n")
 
 def compare():
-    """Judges the labelled answers with the CURRENT rubric and compares with your labels."""
+    """Judges the labelled answers with the CURRENT rubric and compares with the reference labels."""
     from rag_astro.judge import judge, RUBRIC_VERSION
     rows = [json.loads(line) for line in open(LABELS)]
     human = [r["human_grounded"] for r in rows]
@@ -39,12 +39,12 @@ def compare():
     agreement = sum(h == m for h, m in zip(human, model)) / len(rows)
     print(f"rubric {RUBRIC_VERSION}   answers: {len(rows)}   raw agreement: {agreement:.3f}   "
           f"kappa: {cohen_kappa_score(human, model):.3f}")
-    print("rows = you (not grounded, grounded), columns = judge (not grounded, grounded)")
+    print("rows = reference (not grounded, grounded), columns = judge (not grounded, grounded)")
     print(confusion_matrix(human, model, labels=[False, True]))
     print("\nDisagreements to read:")
     for r, h, m in zip(rows, human, model):
         if h != m:
-            print(f"- you: {h}  judge: {m}  {r['q']}")
+            print(f"- reference: {h}  judge: {m}  {r['q']}")
 
 if __name__ == "__main__":
     if sys.argv[1] == "label":

@@ -1,4 +1,5 @@
 import json
+from rag_astro.config import PAPERS
 
 GOLDEN = "eval/golden.jsonl"
 
@@ -7,7 +8,7 @@ def load_golden(path=GOLDEN):
 
 if __name__ == "__main__":
     rows = load_golden()
-    known = {p["id"] for p in json.load(open("data/papers.json"))}
+    known = {p["id"] for p in json.load(open(PAPERS))}
     answerable = [r for r in rows if r["answerable"]]
     problems = []
     for n, r in enumerate(rows, 1):
