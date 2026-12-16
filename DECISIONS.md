@@ -199,3 +199,22 @@ right had 2), and read the judge's rejected claims before changing its rubric.
 To fix together after the experiments, so the baseline is not re-run a third time:
 - one question states a paper's finding backwards (virial ratio and surface density);
 - one asks "how many" where the paper reports a fraction (dwarf galaxies in Fornax and Perseus).
+
+## 2026-12-16 — Equal weights in the fusion make retrieval worse, and that is real
+
+Paired bootstrap over 60 questions, hybrid (equal weights) against vector search alone:
+recall@5 +0.067 [+0.017, +0.133], MRR +0.067 [+0.008, +0.143]. Both intervals exclude zero.
+
+- It is real by a small margin: 4 questions, and the lower end of the interval is one question.
+- The golden set favours vector search (questions were rewritten away from the abstracts'
+  wording), so this does not show that keyword search is useless.
+- Grounded did not move (-0.017 [-0.133, +0.100]), and it cannot show what changed, because
+  a refusal counts as grounded. Added `refused` and `useful` to the comparison for that reason.
+- Refusals fell from 12 to 6 of 60: -0.100 [-0.183, -0.033], real.
+- Useful answers rose from 41 to 46: +0.083 [-0.050, +0.217], could be noise. Better
+  retrieval turned refusals into answers, and not all of those answers are grounded. Finding
+  the paper is not the whole problem; the cut chunks still are.
+
+**Decision:** equal weights are not kept. Next: weight the vector list higher, then a reranker.
+**Rule I'd keep:** compare runs graded by the same rubric, and name the reference first.
+My first comparison used the v1-graded baseline and had the order reversed.
