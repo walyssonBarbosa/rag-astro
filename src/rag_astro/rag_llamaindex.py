@@ -1,4 +1,5 @@
 import json, sys
+from rag_astro.config import PAPERS
 from dotenv import load_dotenv
 from llama_index.core import Document, Settings, StorageContext, VectorStoreIndex
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
@@ -16,7 +17,7 @@ def vector_store():
         hybrid_search=True, text_search_config="english")
 
 def build():
-    papers = json.load(open("data/papers.json"))
+    papers = json.load(open(PAPERS))
     docs = [Document(text=f"{p['title']}. {p['abstract']}",
                      metadata={"paper_id": p["id"], "title": p["title"]}) for p in papers]
     VectorStoreIndex.from_documents(

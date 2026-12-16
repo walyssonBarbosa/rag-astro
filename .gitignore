@@ -9,7 +9,7 @@ wheels/
 # Virtual environments
 .venv
 
-# AI/ML Eng Course
+# Local files
 .venv/
 .ipynb_checkpoints/
 .env

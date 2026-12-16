@@ -2,7 +2,7 @@ import json, random
 import anthropic
 from dotenv import load_dotenv
 from pydantic import BaseModel
-from rag_astro.config import JUDGE_MODEL
+from rag_astro.config import JUDGE_MODEL, PAPERS
 
 load_dotenv()
 llm = anthropic.Anthropic()
@@ -18,7 +18,7 @@ The question is one sentence of at most 30 words, about the abstract's main resu
 reference = the answer in one or two sentences, using only the abstract."""
 
 if __name__ == "__main__":
-    papers = json.load(open("data/papers.json"))
+    papers = json.load(open(PAPERS))
     sample = random.Random(0).sample(papers, 80)       # seed 0: the same 80 papers every time
     with open("eval/drafts.jsonl", "w") as out:
         for n, p in enumerate(sample, 1):

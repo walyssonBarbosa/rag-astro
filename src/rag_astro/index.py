@@ -2,7 +2,7 @@ import json, psycopg
 from pgvector.psycopg import register_vector
 from sentence_transformers import SentenceTransformer
 
-from rag_astro.config import DSN, EMBED_MODEL, CHUNK_SIZE, CHUNK_OVERLAP
+from rag_astro.config import DSN, EMBED_MODEL, CHUNK_SIZE, CHUNK_OVERLAP, PAPERS
 
 model = SentenceTransformer(EMBED_MODEL)
 
@@ -10,7 +10,7 @@ def chunk(text, size=800, overlap=150):
     step = size - overlap
     return [text[i:i + size] for i in range(0, max(len(text) - overlap, 1), step)]
 
-papers = json.load(open("data/papers.json"))
+papers = json.load(open(PAPERS))
 with psycopg.connect(DSN, autocommit=True) as conn:
     conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
     register_vector(conn)
