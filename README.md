@@ -160,3 +160,22 @@ Why the hybrid loses is in `DECISIONS.md`.
 
 Reproduce: `uv run python -m rag_astro.eval_retrieval --name baseline`
 and `uv run python -m rag_astro.eval_retrieval --name vector-only --mode vector`.
+
+### Answers (judged by an LLM against a rubric)
+
+| Run | Grounded | Answered and grounded | Wrong refusal | Correct refusal |
+| --- | --- | --- | --- | --- |
+| baseline | 0.817 (49/60) | 0.70 (42/60) | 0.133 (8/60) | 0.933 (14/15) |
+
+- **Grounded:** share of answerable questions whose answer is fully supported by the retrieved sources.
+  A refusal makes no claim, so it counts as grounded; 7 of the 49 are refusals.
+- **Answered and grounded:** the same, counting only answers that were not refusals.
+- **Wrong refusal:** share of answerable questions the system refused.
+- **Correct refusal:** share of unanswerable questions the system refused.
+
+Where the 8 wrong refusals come from: in 5 the right paper was not retrieved; in 3 it was,
+but the retrieved chunk held the first half of the abstract and the result is in the second.
+None was the generator refusing with the answer in front of it.
+
+Reproduce: `uv run python -m rag_astro.run_eval --name baseline --note "hybrid, chunk 800, k=5"`.
+Every run is appended to `results/runs.csv` with its settings.
