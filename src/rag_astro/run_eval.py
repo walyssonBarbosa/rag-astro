@@ -24,23 +24,28 @@ if __name__ == "__main__":
     parser.add_argument("--name", required=True)
     parser.add_argument("--mode", default="hybrid", choices=["hybrid", "vector", "rerank"])
     parser.add_argument("--note", default="")
+    parser.add_argument("--resume", action="store_true", help="continue a run that stopped halfway")
     args = parser.parse_args()
 
-    rows = []
-    with psycopg.connect(config.DSN) as conn:
+    pathlib.Path("results").mkdir(exist_ok=True)
+    path = pathlib.Path(f"results/{args.name}.jsonl")
+    rows = [json.loads(line) for line in open(path)] if args.resume and path.exists() else []
+    if rows:
+        print(f"resuming {args.name}: {len(rows)} answers already saved")
+    with psycopg.connect(config.DSN) as conn, open(path, "a" if rows else "w") as out:
         register_vector(conn)
         for n, g in enumerate(load_golden(), 1):
+            if n <= len(rows):
+                continue
             hits = search(conn, g["q"], args.mode)
             answer, sources = generate(g["q"], hits)
             verdict = judge(sources, answer)
             rows.append({"q": g["q"], "answerable": g["answerable"], **score_retrieval(hits, g["relevant"]),
                          "answer": answer, "sources": sources, "grounded": verdict.grounded,
                          "refused": verdict.refused, "unsupported_claims": verdict.unsupported_claims})
+            out.write(json.dumps(rows[-1]) + "\n")
+            out.flush()             # on disk now: a crash after this line loses nothing
             print(n, "grounded" if verdict.grounded else "NOT grounded", "| refused" if verdict.refused else "")
-
-    pathlib.Path("results").mkdir(exist_ok=True)
-    with open(f"results/{args.name}.jsonl", "w") as out:
-        out.writelines(json.dumps(r) + "\n" for r in rows)
 
     summary = {"run": args.name, "date": datetime.date.today().isoformat(), "mode": args.mode,
                "embed_model": config.EMBED_MODEL, "chunk_size": config.CHUNK_SIZE,
