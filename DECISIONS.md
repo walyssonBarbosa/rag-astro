@@ -124,3 +124,39 @@ exact terms would favour it more than this set shows.
 **Not decided yet.** The difference is 4 questions out of 60; a paired
 comparison will say whether it is larger than noise. Next: a higher weight
 for the vector list, and a reranker on the top 20.
+
+## 2026-12-16 — Judge rubric v1
+   You grade answers from a RAG system.
+   List every factual claim in ANSWER that SOURCES do not support (unsupported_claims).
+   grounded = true only if that list is empty.
+   refused = true if the answer says it does not know.
+**Why evidence before verdict:** the judge lists unsupported claims first, so the verdict follows from them.
+**Why a stronger model than the generator:** the same model would share its own blind spots.
+
+## 2026-12-16 — What the first judged run showed
+
+Baseline (hybrid, chunk 800, k=5), 60 answerable and 15 unanswerable questions:
+grounded 0.817, wrong refusal 0.133, correct refusal 0.933.
+
+**Refusals count as grounded.** A refusal has no claim to reject. Answered and
+grounded is 42/60 = 0.70; I report both numbers.
+
+**Chunks of 800 characters cut abstracts in two, and it costs answers.**
+- 3 wrong refusals: the right paper was retrieved, but only its first chunk,
+  which states the question. The result is in the second chunk.
+- 2 unsupported claims: the chunk ended mid-word ("where acc", "S/N_") and the
+  model completed the sentence.
+Abstracts are short. Next experiment: search by chunk, then give the generator
+the whole abstract of each retrieved paper.
+
+**The other 5 wrong refusals are retrieval misses** (see the entry on fusion).
+With no relevant source the model refused, which is the intended behaviour.
+
+**Real unsupported claims** are mostly overstatement: "shown" where the source
+says "could be explained", or the wrong cause named. About 5 of the 11.
+
+**The judge's `refused` field misses partial refusals.** One unanswerable
+question was answered with "the sources don't explain this", followed by what
+the sources did contain; it was not counted as refused. By my reading correct
+refusal is 15/15. The rubric does not define the case. Not changed yet: I
+measure agreement with my own labels first, and a change becomes rubric v2.
